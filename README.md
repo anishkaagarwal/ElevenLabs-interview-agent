@@ -1,4 +1,4 @@
-# ElevenLabs Interview Agent (CallKaro AI)
+# ElevenLabs Interview Agent 
 
 A Hinglish voice agent built on ElevenLabs that runs first-round screening
 calls for the Forward Deployed Engineer (FDE) Intern role at CallKaro AI.
