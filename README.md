@@ -58,6 +58,24 @@ API key is needed to run it.
 9. **Test it.** Use the dashboard's test call and run through the three
    early exits (busy, not interested, wrong person) and one full interview.
 
+## Environment variables
+
+Only the outbound phone call example below needs these. The dashboard
+setup, the web widget and the JavaScript SDK with a public agent need none.
+
+| Variable | What it is |
+| --- | --- |
+| `ELEVENLABS_API_KEY` | Your ElevenLabs API key. Keep it server-side. |
+| `ELEVENLABS_AGENT_ID` | The agent's ID (starts with `agent_`). |
+| `ELEVENLABS_PHONE_NUMBER_ID` | The ID of the Twilio number connected in ElevenLabs, not the phone number itself. |
+
+Copy [`.env.example`](.env.example) to `.env` and fill in the values.
+`.env` is git-ignored, so your key stays out of the repo.
+
+```bash
+cp .env.example .env
+```
+
 ## Passing dynamic variables at call start
 
 Always pass all three keys. If you don't know `role` or
@@ -95,24 +113,30 @@ This works with only `agentId` for a public agent. For a private agent, get
 a signed URL or conversation token from your backend and pass that instead.
 
 **Outbound phone call** (Twilio number connected in ElevenLabs). This needs
-an API key, so call it from your server, never from the browser:
+an API key, so call it from your server, never from the browser. It reads
+the three values from `.env` (see
+[Environment variables](#environment-variables)):
 
 ```bash
+set -a; source .env; set +a   # load .env into the shell
+
 curl -X POST https://api.elevenlabs.io/v1/convai/twilio/outbound-call \
   -H "xi-api-key: $ELEVENLABS_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "agent_id": "YOUR_AGENT_ID",
-    "agent_phone_number_id": "YOUR_PHONE_NUMBER_ID",
-    "to_number": "+919876543210",
-    "conversation_initiation_client_data": {
-      "dynamic_variables": {
-        "candidate_name": "Rahul",
-        "role": "Forward Deployed Engineer Intern",
-        "candidate_background": "Final-year B.Tech CSE. Built a RAG chatbot over college notices in Python."
-      }
+  -d @- <<EOF
+{
+  "agent_id": "$ELEVENLABS_AGENT_ID",
+  "agent_phone_number_id": "$ELEVENLABS_PHONE_NUMBER_ID",
+  "to_number": "+919876543210",
+  "conversation_initiation_client_data": {
+    "dynamic_variables": {
+      "candidate_name": "Rahul",
+      "role": "Forward Deployed Engineer Intern",
+      "candidate_background": "Final-year B.Tech CSE. Built a RAG chatbot over college notices in Python."
     }
-  }'
+  }
+}
+EOF
 ```
 
 **What a passing test call looks like:** Riya greets the candidate by first
